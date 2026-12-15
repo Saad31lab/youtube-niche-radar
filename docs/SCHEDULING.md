@@ -22,7 +22,7 @@ For a scheduled run to work, three things must be true at the scheduled time: th
    cp scripts/com.nicheradar.daily.plist ~/Library/LaunchAgents/
    ```
 
-   In the copy, replace `/PATH/TO/niche-radar` (twice) with the folder you cloned, replace `example` with your niche key (add more `<string>` lines for more niches), and check the node path with `which node`.
+   In the copy, replace `/PATH/TO/youtube-niche-radar` (twice) with the folder you cloned, replace `example` with your niche key (add more `<string>` lines for more niches), and check the node path with `which node`.
 
 2. Load it:
 

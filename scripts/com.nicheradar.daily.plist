@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   Runs Niche Radar automatically at 09:00 and 21:00 (macOS).
-  1. Replace /PATH/TO/niche-radar with the folder you cloned, and "example" with your niche key(s).
+  1. Replace /PATH/TO/youtube-niche-radar with the folder you cloned, and "example" with your niche key(s).
   2. Check the node path with: which node
   3. cp scripts/com.nicheradar.daily.plist ~/Library/LaunchAgents/
      launchctl load ~/Library/LaunchAgents/com.nicheradar.daily.plist
@@ -16,10 +16,10 @@
     <string>/usr/bin/caffeinate</string>
     <string>-i</string>
     <string>/opt/homebrew/bin/node</string>
-    <string>/PATH/TO/niche-radar/research/auto.mjs</string>
+    <string>/PATH/TO/youtube-niche-radar/research/auto.mjs</string>
     <string>example</string>
   </array>
-  <key>WorkingDirectory</key><string>/PATH/TO/niche-radar</string>
+  <key>WorkingDirectory</key><string>/PATH/TO/youtube-niche-radar</string>
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>

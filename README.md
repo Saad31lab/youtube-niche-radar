@@ -1,4 +1,4 @@
-# Niche Radar
+# YouTube Niche Radar
 
 Niche Radar is a daily research tool for YouTube channels. It reads YouTube and YouTube Studio through a logged-in browser profile, finds videos from small channels that are getting far more views than usual, and writes the result to a local dashboard: what broke out this week, which formats repeat across channels, which thumbnails are winning, and how your own recent uploads are doing.
 
@@ -47,8 +47,8 @@ The niche with `"style": "killer"` (see the `truecrime` example) uses a person-f
 ## Install and run
 
 ```bash
-git clone https://github.com/Saad31lab/niche-radar.git
-cd niche-radar
+git clone https://github.com/Saad31lab/youtube-niche-radar.git
+cd youtube-niche-radar
 ```
 
 Start the dashboard:
