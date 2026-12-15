@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "niche-radar", "runtimeExecutable": "node", "runtimeArgs": ["research/ui/server.mjs"], "port": 4747 }
+  ]
+}

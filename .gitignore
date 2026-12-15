@@ -1,0 +1,13 @@
+# Your own settings and research output (never commit these)
+research/niche_config.json
+research/niche_config.backup*.json
+research/data/
+research/.cache/
+research/debug_*.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+.claude/settings.local.json

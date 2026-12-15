@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niche Radar</title>
+<style>
+:root{--bg:#F5F4EF;--panel:#FFFFFF;--ink:#1C1B18;--mute:#6C675E;--line:#E3DFD5;--soft:#EFEDE6;--accent:#B8430F;--accent-ink:#FFFFFF;--ok:#197A42;--ok-bg:#E3F3E8;--warn:#9A5B06;--warn-bg:#FBEFD5;--bad:#B3261E;--bad-bg:#FBE4E1;--shadow:0 1px 2px rgba(30,25,15,.06),0 4px 14px rgba(30,25,15,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#131210;--panel:#1C1B18;--ink:#ECE9E1;--mute:#9C968A;--line:#2F2D28;--soft:#252320;--accent:#F2793A;--accent-ink:#1A0E06;--ok:#5FD08A;--ok-bg:#16301F;--warn:#F0BC5A;--warn-bg:#33270F;--bad:#F2887F;--bad-bg:#3A1A17;--shadow:none}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;letter-spacing:-.01em;padding:2px 8px 14px}
+.brand svg{color:var(--accent)}
+.side h6{margin:8px 8px 4px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.niche{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:9px;padding:8px 10px}
+.niche:hover{background:var(--soft)}
+.niche.on{background:var(--panel);border-color:var(--line);box-shadow:var(--shadow)}
+.niche b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.niche small{color:var(--mute);display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}.dot.run{background:var(--accent);animation:pulse 1.2s infinite}.dot.done{background:var(--ok)}.dot.failed{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+.addn{margin-top:6px;border:1px dashed var(--line);background:none;border-radius:9px;padding:8px 10px;color:var(--mute);text-align:left}
+.addn:hover{color:var(--ink);border-color:var(--mute)}
+.main{padding:22px 28px 60px;min-width:0}
+.head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.head h1{margin:0;font-size:24px;letter-spacing:-.02em;line-height:1.15}
+.sub{color:var(--mute);margin-top:3px}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 14px;font-weight:600}
+.btn:hover{border-color:var(--mute)}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.pri:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5;cursor:default}.btn.sm{padding:4px 10px;font-size:12.5px;border-radius:7px}
+select.btn{font-weight:500}
+.prog{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.steps{display:flex;gap:4px;margin-bottom:8px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--soft)}.steps i.done{background:var(--accent)}.steps i.now{background:var(--accent);animation:pulse 1.2s infinite}
+.tabs{display:flex;gap:2px;margin:20px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:9px 13px;color:var(--mute);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab:hover{color:var(--ink)}.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{font-weight:500;color:var(--mute);margin-left:5px;font-variant-numeric:tabular-nums}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.kpi span{color:var(--mute);font-size:12.5px}
+h2{font-size:15px;margin:26px 0 10px;letter-spacing:-.01em}h2 small{font-weight:400;color:var(--mute);margin-left:6px}
+h3{font-size:13px;margin:16px 0 6px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.pick{border-color:var(--accent);border-width:1.5px}
+.pick .eyebrow{color:var(--accent);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.pick .title{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:6px 0 10px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.tag{background:none;border:1px solid var(--line);color:var(--mute)}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.OPEN,.pass{background:var(--ok-bg);color:var(--ok)}.CHECK,.manual,.UNCHECKED{background:var(--warn-bg);color:var(--warn)}.LATE,.fail{background:var(--bad-bg);color:var(--bad)}.NEW{background:var(--accent);color:var(--accent-ink)}
+.bo{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.th{display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:var(--soft);position:relative}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th em{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.78);color:#fff;font-style:normal;font-size:11.5px;border-radius:4px;padding:0 5px;font-variant-numeric:tabular-nums}
+.bo .t{font-size:16px;font-weight:650;line-height:1.3;letter-spacing:-.01em}
+.bo .c{color:var(--mute);margin:3px 0 8px}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;color:var(--mute);font-weight:600;list-style:none}summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.05em}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.wall{grid-template-columns:repeat(auto-fill,minmax(208px,1fr))}.wall .cap{font-size:12.5px;line-height:1.3;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wall .who{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.strip .cap{font-size:11.5px;color:var(--mute);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hook{background:var(--soft);border-radius:9px;padding:10px 12px;font-size:13px;white-space:pre-wrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.fchip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12.5px}.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{text-align:center;padding:48px 20px;color:var(--mute)}.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.mut{color:var(--mute)}.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px;display:block}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:9px;padding:9px 12px;margin-top:10px}.note ul{margin:4px 0 0;padding-left:18px}
+form .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:12.5px;margin-bottom:4px}label small{font-weight:400;color:var(--mute)}
+input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.msg{margin-left:10px;font-weight:600}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+@media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.brand{width:100%;padding-bottom:4px}.side h6{display:none}.niche{width:auto}.main{padding:16px}.bo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.5 5.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Niche Radar</div>
+    <h6>Your niches</h6>
+    <div id="niches"></div>
+    <button class="addn" id="addNiche">+ Add a niche</button>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const k = (n) => (n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n));
+const get = (u) => fetch(u).then((r) => r.json());
+const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
+const yt = (id) => "https://www.youtube.com/watch?v=" + id;
+const thumb = (v, cls = "") => `<a class="th ${cls}" href="${yt(v.id)}" target="_blank" rel="noopener" title="${esc(v.title)}"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="">${v.views != null ? `<em>${k(v.views)}</em>` : ""}</a>`;
+const when = (iso) => { if (!iso) return "never"; const d = new Date(iso); const diff = (Date.now() - d) / 3600000; return diff < 1 ? Math.max(1, Math.round(diff * 60)) + " min ago" : diff < 24 ? Math.round(diff) + " h ago" : d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+const S = { niches: [], niche: null, tab: "today", report: null, picks: [], dates: [], date: null, status: null, wallTag: null, editing: null, profiles: null };
+try { S.niche = localStorage.getItem("niche"); S.tab = localStorage.getItem("tab") || "today"; } catch (e) {}
+let timer = null;
+
+async function loadNiches() { S.niches = await get("/api/niches"); if (!S.niches.some((n) => n.key === S.niche)) S.niche = S.niches[0]?.key || null; drawSide(); }
+function drawSide() {
+  $("#niches").innerHTML = S.niches.map((n) => `<button class="niche ${n.key === S.niche && !S.editing ? "on" : ""}" data-n="${esc(n.key)}"><b>${esc(n.name)}</b><small><i class="dot ${n.state === "running" ? "run" : n.last_run ? "done" : ""}"></i>${n.state === "running" ? "researching…" : n.last_run ? when(n.last_run) : "no research yet"}</small></button>`).join("");
+}
+async function loadReport() {
+  if (!S.niche) return;
+  const r = await get(`/api/report?niche=${encodeURIComponent(S.niche)}${S.date ? "&date=" + S.date : ""}`);
+  S.report = r.report; S.picks = r.picks || []; S.dates = r.dates || [];
+  S.status = await get(`/api/status?niche=${encodeURIComponent(S.niche)}`);
+  S.health = await get(`/api/health?niche=${encodeURIComponent(S.niche)}`).catch(() => null);
+  draw(); watch();
+}
+function watch() {
+  clearTimeout(timer);
+  if (S.status?.state !== "running") return;
+  timer = setTimeout(async () => {
+    const st = await get(`/api/status?niche=${encodeURIComponent(S.niche)}`);
+    const was = S.status?.state; S.status = st;
+    if (st.state !== "running" && was === "running") { S.date = null; await loadNiches(); await loadReport(); return; }
+    const p = $("#prog"); if (p) p.outerHTML = progress(); watch();
+  }, 2500);
+}
+function progress() {
+  const s = S.status; if (!s || s.state === "idle" || s.state === "done") return `<div id="prog"></div>`;
+  if (s.state === "failed") return `<div id="prog" class="prog"><span class="badge fail">RUN FAILED</span> <span style="margin-left:8px">${esc(s.message)}</span></div>`;
+  const n = s.stages?.length || 7;
+  return `<div id="prog" class="prog"><div class="steps">${Array.from({ length: n }, (_, i) => `<i class="${i < s.stage_index ? "done" : i === s.stage_index ? "now" : ""}"></i>`).join("")}</div><b>${esc(s.stage || "Starting")}</b> <span class="mut">· step ${Math.min(n, (s.stage_index || 0) + 1)} of ${n} · ${esc(s.message || "")}</span><div class="mut" style="margin-top:4px;font-size:12.5px">A full run takes about 8–10 minutes. The browser profile opens and moves by itself; leave it alone until this finishes.</div></div>`;
+}
+
+const TABS = [["today", "Today"], ["news", "In the news"], ["famous", "Famous killers"], ["phr", "Words & phrases"], ["breakouts", "Breakouts"], ["formats", "Formats"], ["thumbs", "Thumbnails"], ["copy", "Channels to copy"], ["ideas", "New & booming"], ["channels", "Channels"], ["mine", "My channel"], ["langs", "Languages"], ["settings", "Settings"]];
+function draw() {
+  drawSide();
+  if (S.editing) return drawSettings(S.editing === "new" ? null : S.editing);
+  const n = S.niches.find((x) => x.key === S.niche);
+  if (!n) { $("#main").innerHTML = `<div class="empty"><b>No niche yet</b>Add your first channel to start.</div>`; return; }
+  const R = S.report; const busy = S.status?.state === "running";
+  const counts = R ? { news: R.news ? R.news.names.filter((x) => x.breaking).length : 0, famous: R.famous ? R.famous.filter((x) => x.active_now).length || R.famous.length : 0, copy: R.copy_channels ? R.copy_channels.length : 0, ideas: R.ideas ? R.ideas.filter((x) => x.is_new).length : 0, breakouts: R.breakouts.length, formats: R.formats.length, thumbs: R.wall.length, channels: R.watchlist.length + R.new_channels.length, langs: R.lang_conclusion ? R.lang_conclusion.length : Object.values(R.languages || {}).reduce((a, b) => a + b.length, 0) } : {};
+  $("#main").innerHTML = `
+    <div class="head">
+      <div><h1>${esc(n.name)}</h1><div class="sub"><a href="https://www.youtube.com/${esc(n.handle)}" target="_blank" rel="noopener">${esc(n.handle)}</a> · ${R ? `last research ${when(R.generated_at)}${R.quick ? " (quick)" : ""}${R.auto ? " (automatic)" : ""}` : "no research yet"}</div></div>
+      <div class="acts">
+        ${S.dates.length > 1 ? `<select class="btn" id="dateSel" aria-label="Report date">${S.dates.map((d) => `<option ${d === (R?.date) ? "selected" : ""}>${d}</option>`).join("")}</select>` : ""}
+        ${busy ? `<button class="btn" id="stop">Stop</button>` : `<button class="btn" id="quick" title="About 4 minutes: no extra languages, 3 deep checks">Quick run</button><button class="btn pri" id="run">Run research</button>`}
+      </div>
+    </div>
+    ${progress()}
+    ${S.health?.problems?.length && !busy ? `<div class="note" style="background:var(--bad-bg);color:var(--bad)"><b>Fix this before running research</b><ul>${S.health.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><button class="btn sm" id="recheck" style="margin-top:8px;color:var(--ink)">Check again</button></div>` : ""}
+    <nav class="tabs">${TABS.filter(([id]) => (id !== "news" || R?.news) && (id !== "famous" || R?.famous) && (id !== "phr" || R?.title_phrases) && (id !== "formats" || R?.style !== "killer") && (id !== "copy" || R?.copy_channels) && (id !== "ideas" || R?.ideas)).map(([id, label]) => `<button class="tab ${S.tab === id ? "on" : ""}" data-tab="${id}">${label}${counts[id] ? `<span class="n">${counts[id]}</span>` : ""}</button>`).join("")}</nav>
+    <section id="view">${S.tab === "settings" ? "" : R ? view(R) : `<div class="card empty"><b>No research for this niche yet</b>Press “Run research”. It opens the channel's ixBrowser profile, reads YouTube and Studio, and fills this page.</div>`}</section>`;
+  if (S.tab === "settings") drawSettings(S.niche, true);
+}
+function view(R) { return ({ today, news: R.news ? newsTab : today, famous: R.famous ? famousTab : today, phr: R.title_phrases ? phrTab : today, breakouts, formats: R.style === "killer" ? today : formats, thumbs, copy: R.copy_channels ? copyTab : today, ideas: R.ideas ? ideasTab : today, channels, mine, langs }[S.tab] || today)(R); }
+
+// ---------- Today ----------
+function today(R) {
+  const p = S.picks.filter((x) => x.date <= R.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const s = R.summary;
+  return `
+  ${p ? (R.style === "killer" ? S.picks.filter((x) => x.date === p.date).map(pickCard).join("") : pickCard(p)) : `<div class="card"><b>No final title saved for this report.</b> <span class="mut">The research below is the raw material. Ask Claude for “today’s pick” — it reads this report, runs the five checks and saves the pick here.</span></div>`}
+  ${R.news ? newsBrief(R) : ""}
+  ${R.style === "killer" ? killerBrief(R) : ""}
+  <h2>What the research found <small>${esc(R.date)}${R.compared_with ? ` · compared with ${esc(R.compared_with)}` : ""} · ${Math.round(R.duration_sec / 60)} min run</small></h2>
+  <div class="grid kpis">
+    ${kpi(s.fresh_outliers, `fresh outliers (≤${R.filters.timeframe_days} days, ≥${k(R.filters.views_min)} views)`)}
+    ${kpi(s.new_today, "of them new since last run")}
+    ${R.style === "killer" ? kpi(s.breaking_names ?? 0, "killers in breaking news") : kpi(s.open, "top videos nobody has copied yet")}
+    ${kpi(s.new_channels, "new channels found")}
+    ${kpi(k(R.own.subs), `your subscribers${R.own.subs_delta ? ` (${R.own.subs_delta > 0 ? "+" : ""}${R.own.subs_delta})` : ""}`)}
+  </div>
+  ${s.with_standard_filters > s.fresh_outliers ? `<p class="mut" style="margin:10px 2px 0">Your filters for this niche: last ${R.filters.timeframe_days} days, at least ${k(R.filters.views_min)} views. With the standard filters (${s.standard_filters.timeframe_days} days, ${k(s.standard_filters.views_min)} views) this run would show <b>${s.with_standard_filters}</b> videos instead of ${s.fresh_outliers}. Change them in Settings.</p>` : ""}
+  <h2>Top 3 right now</h2>
+  <div class="grid">${R.breakouts.slice(0, 3).map((b) => bo(b, false)).join("") || `<div class="card mut">Nothing passed the filters today.</div>`}</div>
+  ${R.formats.length && R.style !== "killer" ? `<h2>Formats working this week</h2><div class="card tw"><table>${R.formats.slice(0, 5).map((f) => `<tr><td><b>${esc(f.tag)}</b></td><td class="r">${f.channels} channels</td><td class="r">${f.videos} videos</td><td class="r">${k(f.views)} views</td><td><a class="ell" href="${yt(f.examples[0].id)}" target="_blank" rel="noopener">${esc(f.examples[0].title)}</a></td></tr>`).join("")}</table></div>` : ""}
+  ${R.errors.length || R.not_checked.length ? `<div class="note"><b>Not checked in this run</b><ul>${[...R.errors, ...R.not_checked].slice(0, 12).map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}`;
+}
+const kpi = (v, label) => `<div class="card kpi"><b>${v ?? "–"}</b><span>${esc(label)}</span></div>`;
+function pickCard(p) {
+  const ex = (ids) => (ids || []).map((id) => `<div>${thumb({ id, title: "" })}</div>`).join("");
+  return `<div class="card pick">
+    <div class="eyebrow">Upload this · picked ${esc(p.date)}${p.upload_by ? " · " + esc(p.upload_by) : ""}</div>
+    <div class="title">${esc(p.title)}</div>
+    ${p.options?.length ? `<h3>Other title options</h3><ol style="margin:0;padding-left:20px">${p.options.map((o) => `<li style="margin-bottom:4px"><b>${esc(o.title)}</b>${o.why ? `<div class="mut">${esc(o.why)}</div>` : ""}</li>`).join("")}</ol>` : ""}
+    <div class="meta">${p.length ? `<span class="chip">Length: ${esc(p.length)}</span>` : ""}${p.short_title ? `<span class="chip">Short: ${esc(p.short_title)}</span>` : ""}${p.status ? `<span class="badge ${p.status === "OPEN" ? "OPEN" : "CHECK"}">${esc(p.status)}</span>` : ""}</div>
+    ${p.parts?.length ? `<h3>Why this title</h3><div class="tw"><table>${p.parts.map((x) => `<tr><td style="white-space:nowrap"><b>${esc(x.label)}</b></td><td>${esc(x.text)}</td><td>${(x.links || []).map((l) => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join("<br>")}</td></tr>`).join("")}</table></div>` : ""}
+    ${p.thumbnail ? `<h3>Thumbnail</h3><div class="grid two">${[p.thumbnail.primary, p.thumbnail.alt].filter(Boolean).map((t) => `<div><b>${esc(t.name)}</b><div class="mut" style="margin:3px 0 8px">${esc(t.layout)}</div>${t.dummy ? `<div style="max-width:300px;margin-bottom:8px">${dummy(t.dummy.geo, t.dummy.lines)}</div>` : ""}<div class="strip">${ex(t.examples)}</div></div>`).join("")}</div>` : ""}
+    ${p.hook ? `<h3>First 20 seconds</h3><div class="hook">${esc(p.hook)}</div>` : ""}
+    ${p.gate?.length ? `<h3>Checks</h3><div class="tw"><table>${p.gate.map((g) => `<tr><td><span class="badge ${esc(g.status)}">${esc(g.status).toUpperCase()}</span></td><td><b>${esc(g.check)}</b></td><td class="mut">${esc(g.note)}</td></tr>`).join("")}</table></div>` : ""}
+    ${p.risks?.length ? `<h3>Risks</h3><ul style="margin:0;padding-left:18px">${p.risks.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+  </div>`;
+}
+
+// ---------- In the news (only niches with a news check, e.g. crime) ----------
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "");
+function ytLine(n) {
+  const y = n.youtube;
+  if (!y) return `<span class="badge manual">YOUTUBE NOT CHECKED</span> <span class="mut">only the top names are searched on YouTube</span>`;
+  if (!y.results_read) return `<span class="badge manual">YOUTUBE NOT READ</span> <span class="mut">the search page did not load</span> <a href="${esc(y.search_url)}" target="_blank" rel="noopener">open the search ↗</a>`;
+  const b = y.creator_videos >= 2 ? ["pass", "ON YOUTUBE"] : y.videos ? ["manual", "NEWS CLIPS ONLY"] : ["manual", "NOT ON YOUTUBE YET"];
+  return `<span class="badge ${b[0]}" title="ON YOUTUBE = 2 or more videos from channels that are not news outlets. NEWS CLIPS ONLY = so far only news channels uploaded.">${b[1]}</span> <span><b>${y.videos}</b> videos this week · <b>${y.creator_videos}</b> from creators (${y.creator_channels} channels, ${k(y.creator_views)} views) · ${y.news_videos} news clips · ${k(y.views)} views in total</span> <a href="${esc(y.search_url)}" target="_blank" rel="noopener">open the search ↗</a>`;
+}
+function newsCard(n) {
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="meta" style="margin-bottom:6px"><span class="badge ${n.breaking ? "NEW" : "manual"}">${n.breaking ? "BREAKING" : "WATCH"}</span>${n.verdict ? `<span class="badge ${n.verdict === "MAKE NOW" ? "pass" : n.verdict === "LOW VIEWS" ? "fail" : "manual"}" title="MAKE NOW = creators get views on this name and one of them is a small or new channel. VIEWS COMING = creators get views, no small channel confirmed. EARLY = almost only news clips so far. LOW VIEWS = creators uploaded but nobody passed your minimum views.">${esc(n.verdict)}</span>` : ""}${n.famous ? `<span class="badge pass" title="Also in the most-viewed videos of your channels">FAMOUS · ${k(n.famous.max_views)}</span>` : ""}${n.kinds.slice(0, 3).map((x) => `<span class="chip tag">${esc(x)}</span>`).join("")}</div>
+    <div style="font-size:19px;font-weight:700;letter-spacing:-.01em">${esc(n.name)}</div>
+    <div style="font-size:13px">${n.wiki ? `<a href="${esc(n.wiki.url)}" target="_blank" rel="noopener">${esc(n.wiki.description)} ↗</a>` : n.role === "killer" ? `<span class="mut">Killer according to the headlines (no Wikipedia page)</span>` : n.role === "unclear" ? `<span class="mut">Not confirmed as the killer — read the headlines</span>` : ""}</div>
+    <div class="mut" style="margin:2px 0 10px"><b style="color:var(--ink)">${n.outlets.length}</b> big outlets${n.outlets.length ? " (" + esc(n.outlets.join(", ")) + ")" : ""} · ${n.sources_total} news sources · ${n.headlines_total} headlines${n.latest ? " · latest " + day(n.latest) : ""}</div>
+    <div class="tw"><table>${n.headlines.slice(0, 6).map((h) => `<tr><td style="white-space:nowrap">${h.outlet ? "<b>" + esc(h.source) + "</b>" : esc(h.source)}</td><td><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a></td><td class="r mut" style="white-space:nowrap">${day(h.date)}</td></tr>`).join("")}</table></div>
+    <div style="margin-top:12px">${ytLine(n)}</div>
+    ${n.youtube?.top?.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px">${n.youtube.top.slice(0, 6).map((v) => `<div>${thumb(v)}<div style="font-size:12.5px;line-height:1.3;margin-top:4px">${esc(v.title.slice(0, 80))}</div><div class="mut" style="font-size:12px">${esc(v.channel || "")}${v.news_channel ? " · news" : ""} · ${esc(v.age || "")}${v.duration ? " · " + esc(v.duration) : ""}</div>${thumbText(v.id)}</div>`).join("")}</div>${lengthLine(n.suggest)}` : ""}
+    ${n.youtube?.channels?.length ? `<h3 style="margin:14px 0 4px">Channels getting views on this name</h3><div class="tw"><table>${n.youtube.channels.map((c) => `<tr><td><a href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.name)}</b></a> ${c.small ? '<span class="badge pass">SMALL</span>' : ""} ${c.is_new ? '<span class="badge NEW">NEW</span>' : ""}</td><td class="r" style="white-space:nowrap">${k(c.subs)} subs</td><td class="r" style="white-space:nowrap">${c.total_videos ?? "?"} videos</td><td class="r" style="white-space:nowrap">usual ${k(c.median_views)}</td><td><a href="${yt(c.video.id)}" target="_blank" rel="noopener">${esc(c.video.title.slice(0, 70))}</a> <b>${k(c.video.views)}</b> <span class="mut">${esc(c.video.age || "")}</span></td></tr>`).join("")}</table></div>` : ""}
+    ${n.popular_hits?.length ? `<div class="mut" style="margin-top:10px">Old hits on this name: ${n.popular_hits.map((v) => `<a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.title.slice(0, 60))}</a> (${k(v.views)}, ${esc(v.channel || "")})`).join(" · ")}</div>` : ""}
+    ${n.in_feed?.videos ? `<div class="mut" style="margin-top:10px">Already in this account's YouTube feed: ${n.in_feed.videos} video${n.in_feed.videos > 1 ? "s" : ""} — ${n.in_feed.top.map((v) => `<a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.title.slice(0, 60))}</a> (${k(v.views)})`).join(" · ")}</div>` : ""}
+    <div style="margin-top:10px"><button class="btn sm" data-newshide="${esc(n.name)}" title="Hide this name now and in future runs (an actor, a victim, a wrong match)">Not a killer — hide</button></div>
+  </div>`;
+}
+function newsTab(R) {
+  const N = R.news; const br = N.names.filter((x) => x.breaking), rest = N.names.filter((x) => !x.breaking);
+  return `<p class="mut" style="margin:0 2px 14px">Names that came back into the news in the last ${N.days} days (${N.headlines_read} headlines read from ${esc(N.source)}). <b>BREAKING</b> = covered by ${N.min_outlets} or more big news outlets. The YouTube line shows videos uploaded this week about the same name.</p>
+  ${br.length ? br.map(newsCard).join("") : `<div class="card mut" style="margin-bottom:12px">No name reached ${N.min_outlets} big outlets this week.</div>`}
+  ${rest.length ? `<h2>Smaller coverage <small>fewer than ${N.min_outlets} big outlets</small></h2>${rest.map(newsCard).join("")}` : ""}
+  ${N.left_out?.length ? `<p class="mut" style="margin:14px 2px 0"><b>Left out, not the killer:</b> ${N.left_out.map((x) => `${esc(x.name)} (${esc(x.why)})`).join(" · ")}</p>` : ""}`;
+}
+// ---------- killer style (true crime): proof views ----------
+const thumbText = (id) => { const t = (S.report?.thumbs || {})[id]; return t && t.text ? `<div class="mut" style="font-size:11.5px;margin-top:2px" title="Words read from the thumbnail picture. Layout: ${esc(t.sig)}">On thumbnail: “${esc(t.text.slice(0, 70))}”</div>` : ""; };
+const vcell = (v, extra = "") => `<div>${thumb(v)}<div style="font-size:12.5px;line-height:1.3;margin-top:4px">${esc((v.title || "").slice(0, 90))}</div><div class="mut" style="font-size:12px">${esc(v.channel || "")}${v.age ? " · " + esc(v.age) : ""}${v.duration ? " · " + esc(v.duration) : ""}${extra}</div>${thumbText(v.id)}</div>`;
+const vgrid = (vs, extra) => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px">${vs.map((v) => vcell(v, extra ? extra(v) : "")).join("")}</div>`;
+const lengthLine = (s) => (s ? `<div class="mut" style="margin-top:10px">Suggested length: <b style="color:var(--ink)">${s.minutes[0] === s.minutes[1] ? s.minutes[0] : s.minutes[0] + "–" + s.minutes[1]} minutes</b>, about ${s.words[0].toLocaleString()}–${s.words[1].toLocaleString()} words of script (150 words a minute). This is the length of the ${s.from} best video${s.from > 1 ? "s" : ""} on this name.</div>` : "");
+const openSearch = (u) => (u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">open the search ↗</a>` : "");
+function famousCard(x, R) {
+  const F = R.filters, a = x.all_time, r = x.recent;
+  const why = [];
+  if (a) why.push(`The biggest video on this name has <b>${k(x.best_ever)}</b> views and ${a.over_1m} of the most-viewed videos are over 1M.${openSearch(a.search_url)}`);
+  if (r) why.push((r.over_min ? `Still getting views now: <b>${r.videos}</b> videos uploaded in the last 30 days, <b>${r.over_min}</b> of them over ${k(F.views_min)} views (best ${k(r.best_views)}); ${r.this_week} uploaded in the last ${F.timeframe_days} days.` : r.videos ? `${r.videos} videos were uploaded in the last 30 days, but none passed ${k(F.views_min)} views.` : `Nobody uploaded a video on this name in the last 30 days.`) + openSearch(r.search_url));
+  if (x.videos_count) why.push(`In your channels' own lists: ${x.videos_count} video${x.videos_count > 1 ? "s" : ""} on ${x.channels} channel${x.channels > 1 ? "s" : ""}, best ${k(x.max_views)}.`);
+  const old = [...new Map([...(a?.top || []), ...(x.videos || [])].map((v) => [v.id, v])).values()].sort((p, q) => (q.views || 0) - (p.views || 0)).slice(0, 4);
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="meta" style="margin-bottom:6px">${x.active_now ? `<span class="badge pass" title="2 or more videos uploaded in the last 30 days passed your minimum views">GETTING VIEWS NOW</span>` : x.untouched ? `<span class="badge OPEN" title="A big hit in the past, and no video from the last 30 days passed your minimum views">BIG BEFORE · NOBODY NOW</span>` : r ? `<span class="badge manual">QUIET NOW</span>` : `<span class="badge manual">NOT SEARCHED</span>`}${x.in_news ? `<span class="badge NEW">${x.in_news === "breaking" ? "BREAKING NEWS" : "IN THE NEWS"}</span>` : ""}<span class="chip">best ever ${k(x.best_ever || x.max_views)}</span>${r ? `<span class="chip">this month ${r.over_min} over ${k(F.views_min)}</span>` : ""}</div>
+    <div style="font-size:19px;font-weight:700;letter-spacing:-.01em">${esc(x.name)}</div>
+    <div style="font-size:13px;margin-bottom:8px">${x.wiki ? `<a href="${esc(x.wiki.url)}" target="_blank" rel="noopener">${esc(x.wiki.description)} ↗</a>` : ""}</div>
+    <ul style="margin:0 0 10px;padding-left:18px">${why.map((w) => `<li>${w}</li>`).join("")}</ul>
+    ${r?.top?.length ? `<h3 style="margin:10px 0 6px">Uploaded in the last 30 days</h3>${vgrid(r.top.slice(0, 4))}` : ""}
+    ${old.length ? `<h3 style="margin:14px 0 6px">Most viewed ever</h3>${vgrid(old)}` : ""}
+    ${lengthLine(x.suggest)}
+  </div>`;
+}
+function famousTab(R) {
+  if (!R.famous.length) return `<div class="card mut">No famous killer was found. Check the “Not checked” list on Today: the Popular tabs may not have loaded.</div>`;
+  const both = R.famous.filter((x) => x.in_news === "breaking"), other = R.famous.filter((x) => x.in_news !== "breaking");
+  const act = other.filter((x) => x.active_now), un = other.filter((x) => !x.active_now && x.untouched), rest = other.filter((x) => !x.active_now && !x.untouched);
+  return `<p class="mut" style="margin:0 2px 14px">Well-known killers, each searched on YouTube twice: the most-viewed videos ever on the name, and the videos uploaded in the last 30 days. <b>GETTING VIEWS NOW</b> = 2 or more recent videos passed ${k(R.filters.views_min)} views. A famous killer who is also in breaking news comes first.</p>
+  ${both.length ? `<h2 style="margin-top:0">Famous and in breaking news <small>make these first</small></h2>${both.map((x) => famousCard(x, R)).join("")}` : ""}
+  ${act.length ? `<h2 ${both.length ? "" : 'style="margin-top:0"'}>Getting views now <small>${act.length}</small></h2>${act.map((x) => famousCard(x, R)).join("")}` : `<div class="card mut" style="margin-bottom:12px">No other famous name had 2 recent videos over ${k(R.filters.views_min)} views.</div>`}
+  ${un.length ? `<h2>Big before, nobody gets views now <small>${un.length}</small></h2>${un.map((x) => famousCard(x, R)).join("")}` : ""}
+  ${rest.length ? `<h2>Others <small>${rest.length}</small></h2>${rest.map((x) => famousCard(x, R)).join("")}` : ""}`;
+}
+function phrTab(R) {
+  const F = R.filters;
+  const lift = (p) => (p.lift == null ? '<span class="mut">–</span>' : `<span class="badge ${p.lift >= 1.5 ? "pass" : p.lift < 0.8 ? "fail" : "manual"}">${p.lift}×</span>`);
+  const best = (b) => (b ? `<a class="ell" href="${yt(b.id)}" target="_blank" rel="noopener">${esc(b.title)}</a><span class="mut">${esc(b.channel || "")} · ${k(b.views)}</span>` : '<span class="mut">not seen in this run</span>');
+  const row = (p) => `<tr><td><b>${esc(p.phrase)}</b></td><td class="r">${p.channels}</td><td class="r">${p.videos}</td><td class="r">${k(p.median_views)}</td><td class="r">${lift(p)}</td><td>${best(p.best)}</td></tr>`;
+  const head = `<tr><th style="text-align:left">Words</th><th class="r">Channels</th><th class="r">Videos</th><th class="r">Usual views</th><th class="r" title="Usual views of titles with these words, divided by the usual views of all titles read">Against the usual</th><th style="text-align:left">Best example</th></tr>`;
+  const chk = R.phrase_checks || [];
+  return `<p class="mut" style="margin:0 2px 14px">Words for the title and the thumbnail. “Against the usual” compares titles that use the words with all ${R.overall_median ? "titles read (usual " + k(R.overall_median) + " views)" : "titles read"}: 2× means twice the views. Killer names are left out. Build a short title from the killer's name plus one of these; do not copy a whole title.</p>
+  ${chk.length ? `<h2 style="margin-top:0">Searched on YouTube <small>videos uploaded in the last 30 days with these exact words in the title</small></h2><div class="card tw" style="margin-bottom:18px"><table><tr><th style="text-align:left">Words</th><th class="r">Videos</th><th class="r">Channels</th><th class="r">Usual views</th><th class="r">Over ${k(F.views_min)}</th><th class="r">Last ${F.timeframe_days} days</th><th style="text-align:left">Top result</th><th></th></tr>${chk.slice().sort((a, b) => b.over_min - a.over_min || (b.median_views || 0) - (a.median_views || 0)).map((p) => `<tr><td><b>${esc(p.phrase)}</b> ${p.over_min >= 3 ? '<span class="badge pass">RUNNING</span>' : p.videos ? '<span class="badge manual">WEAK</span>' : '<span class="badge fail">NOTHING</span>'}</td><td class="r">${p.videos}</td><td class="r">${p.channels}</td><td class="r">${k(p.median_views)}</td><td class="r">${p.over_min}</td><td class="r">${p.this_week}</td><td>${best(p.top[0])}</td><td><a href="${esc(p.search_url)}" target="_blank" rel="noopener">search ↗</a></td></tr>`).join("")}</table></div>` : ""}
+  ${R.power_words?.length ? `<h2>Strong words <small>single words such as evil, inhuman, demonic</small></h2><div class="card tw" style="margin-bottom:18px"><table>${head}${R.power_words.map(row).join("")}</table></div>` : ""}
+  ${R.hook_phrases?.length ? `<h2>Hook phrases <small>word groups on 3 or more channels, best first</small></h2><div class="card tw" style="margin-bottom:18px"><table>${head}${R.hook_phrases.map(row).join("")}</table></div>` : ""}
+  ${R.thumb_phrases?.length ? `<h2>Words on thumbnails <small>read from the pictures; on 2 or more channels</small></h2><div class="card tw" style="margin-bottom:18px"><table><tr><th style="text-align:left">Words</th><th class="r">Channels</th><th class="r">Videos</th><th class="r">Usual views</th><th style="text-align:left">Best example</th></tr>${R.thumb_phrases.map((p) => `<tr><td><b>${esc(p.phrase)}</b></td><td class="r">${p.channels}</td><td class="r">${p.videos}</td><td class="r">${k(p.median_views)}</td><td>${p.best ? `<a class="ell" href="${yt(p.best.id)}" target="_blank" rel="noopener">“${esc(p.best.text)}” — ${esc(p.best.title)}</a><span class="mut">${esc(p.best.channel || "")} · ${k(p.best.views)}</span>` : ""}</td></tr>`).join("")}</table></div>` : ""}
+  ${R.thumb_texts?.length ? `<h2>Thumbnail text of the biggest videos</h2><div class="card" style="margin-bottom:18px">${vgrid(R.thumb_texts.slice(0, 24))}</div>` : ""}
+  ${R.own_titles?.videos?.length ? `<h2>Your own titles <small>your usual video gets ${k(R.own_titles.median_views)} views</small></h2><div class="card tw" style="margin-bottom:18px"><table><tr><th style="text-align:left">Title</th><th class="r">Views</th><th class="r">Against your usual</th><th style="text-align:left">Running words in it</th></tr>${R.own_titles.videos.map((v) => `<tr><td><a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a> <span class="mut">${esc(v.age || "")}</span></td><td class="r">${k(v.views)}</td><td class="r"><span class="badge ${v.x >= 1.5 ? "pass" : v.x < 0.8 ? "fail" : "manual"}">${v.x}×</span></td><td>${v.words.map((w) => `<span class="chip">${esc(w)}</span>`).join(" ") || '<span class="mut">none</span>'}</td></tr>`).join("")}</table></div>` : ""}
+  ${R.base_phrases?.length ? `<h2>Basic endings <small>used by almost everyone; they add search words, not clicks</small></h2><div class="card tw" style="margin-bottom:18px"><table>${head}${R.base_phrases.map(row).join("")}</table></div>` : ""}
+  ${!R.power_words ? `<h2>Running on 3 or more channels</h2><div class="card tw"><table>${head}${R.title_phrases.map(row).join("")}</table></div>` : ""}`;
+}
+function chanCard(c, R, boom) {
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="head"><div><a href="${esc(c.url)}" target="_blank" rel="noopener"><b style="font-size:17px">${esc(c.name)} ↗</b></a><div class="mut">${k(c.subs)} subscribers · ${c.total_videos ?? "?"} videos${c.oldest_age ? " · first upload " + esc(c.oldest_age) : ""} · usual video ${k(c.median_views)}</div></div><div>${c.is_new && boom ? '<span class="badge NEW">NEW THIS RUN</span>' : ""}${c.from_news ? `<span class="badge pass">ON ${esc(c.from_news.toUpperCase())}</span>` : ""}</div></div>
+    <div style="margin:8px 0">${boom ? `One video boomed: <b>${k(c.best?.views)}</b> views${c.median_views ? `, against a usual ${k(c.median_views)}` : ""}.${c.first_seen ? ` <span class="mut">First seen ${new Date(c.first_seen).toLocaleDateString(undefined, { day: "numeric", month: "short" })}${c.seen > 1 ? ", still here after " + c.seen + " runs" : ""}.</span>` : ""}` : c.checked ? `<b>${c.hits} of its last ${c.checked} videos</b> passed ${k(R.filters.views_min)} views.` : `Its usual video gets ${k(c.median_views)} views.`}${c.style ? ` Repeats the same words in ${c.style.in_titles} of its latest titles: <b>“${esc(c.style.phrase)}”</b>.` : ""}</div>
+    ${vgrid(c.latest?.length ? (boom ? [c.best, ...c.latest.filter((v) => v.id !== c.best?.id)].filter(Boolean).slice(0, 4) : c.latest) : [c.best].filter(Boolean))}
+  </div>`;
+}
+function copyTab(R) {
+  const C = R.copy_channels || [];
+  return `<p class="mut" style="margin:0 2px 14px">Small channels where <b>most videos get views</b>, not just one. Rule: 80 videos or fewer, and at least half of the last 12 videos passed ${k(R.filters.views_min)} views. Police and bodycam channels are left out. These are the styles to copy for a new channel: same kind of title and thumbnail on every upload.</p>
+  ${C.length ? C.map((c) => chanCard(c, R, false)).join("") : `<div class="card mut">No small channel had steady hits in this run.</div>`}
+  ${R.copy_dropped?.length ? `<p class="mut" style="margin:14px 2px 0"><b>Looked at and left out:</b> ${R.copy_dropped.map(esc).join(" · ")}</p>` : ""}`;
+}
+function ideasTab(R) {
+  const I = R.ideas || []; const nw = I.filter((c) => c.is_new), old = I.filter((c) => !c.is_new);
+  return `<p class="mut" style="margin:0 2px 14px">New channels (40 videos or fewer) where one video suddenly got far more views than the channel's usual. A boomed video on a new channel is an idea worth copying early. The list is kept between runs, so it grows with every automatic run.${R.discovery ? ` This run searched YouTube ${R.discovery.queries} times and found ${R.discovery.videos} fresh videos over ${k(R.filters.views_min)} views.` : ""}</p>
+  ${nw.length ? `<h2 style="margin-top:0">New in this run <small>${nw.length}</small></h2>${nw.map((c) => chanCard(c, R, true)).join("")}` : `<div class="card mut" style="margin-bottom:12px">Nothing new in this run.</div>`}
+  ${old.length ? `<h2>Found in earlier runs <small>${old.length}</small></h2>${old.map((c) => chanCard(c, R, true)).join("")}` : ""}`;
+}
+// a drawn dummy thumbnail: grey person where the face goes, the words where the words go (positions measured from real thumbnails)
+function dummy(geo, lines) {
+  const f = geo.face, t = geo.text; const pc = (x) => (Math.max(0, Math.min(1, x)) * 100).toFixed(1) + "%";
+  const ls = (lines && lines.length ? lines : ["YOUR", "WORDS"]).slice(0, 4); const longest = Math.max(...ls.map((l) => l.length), 4);
+  const size = t ? Math.min(((t.h * 56.25) / ls.length) * 0.82, (t.w * 100) / (longest * 0.6), 13) : 8;
+  return `<div style="container-type:inline-size;position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#23262d,#0c0d10);border-radius:8px;overflow:hidden;border:1px solid var(--line,#333)">
+    ${f ? `<div style="position:absolute;left:${pc(f.x - f.w * 0.75)};width:${pc(f.w * 2.5)};top:${pc(f.y + f.h * 0.9)};bottom:0;background:#5d626b;border-radius:45% 45% 0 0"></div><div style="position:absolute;left:${pc(f.x)};top:${pc(f.y)};width:${pc(f.w)};height:${pc(f.h)};background:#8b9099;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#23262d;font-weight:700;font-size:3.2cqw">FACE</div>` : ""}
+    ${t ? `<div style="position:absolute;left:${pc(t.x)};top:${pc(t.y)};width:${pc(t.w)};height:${pc(t.h)};display:flex;flex-direction:column;justify-content:center;outline:1px dashed rgba(255,255,255,.35);outline-offset:2px">${ls.map((l, i) => `<div style="font:900 ${size.toFixed(1)}cqw/1.02 Impact,'Arial Black',sans-serif;color:${i === ls.length - 1 && ls.length > 1 ? "#ffd400" : "#fff"};text-shadow:0 0 .6cqw #000,0 .3cqw 0 #000;white-space:nowrap;letter-spacing:.01em">${esc(l)}</div>`).join("")}</div>` : ""}
+  </div>`;
+}
+const whereBox = (b) => (b ? [(b.y + b.h / 2 < 0.38 ? "top" : b.y + b.h / 2 > 0.66 ? "bottom" : "middle"), (b.x + b.w / 2 < 0.4 ? "left" : b.x + b.w / 2 > 0.6 ? "right" : "centre")].join(" ") : "");
+function thumbTemplates(R) {
+  const T = R.thumb_final || [];
+  if (!T.length && !(R.thumb_templates || []).length) return "";
+  const words = (R.thumb_phrases || []).filter((p) => p.phrase.length > 3).slice(0, 14);
+  const own = R.own_thumbs;
+  const pickLines = (t) => { const want = t.geo?.lines || 1; const all = (t.sample_texts || []).map((x) => x.split(" / ")); let l = all.find((x) => x.length === want) || all[0] || ["YOUR WORDS"]; if (want >= 2 && l.length === 1) { const w = l[0].split(" "); if (w.length >= 3) { const h = Math.ceil(w.length / 2); l = [w.slice(0, h).join(" "), w.slice(h).join(" ")]; } } return l.slice(0, 3); }; // words from a real thumbnail with this layout, same number of lines as the template
+  const card = (t) => { const lines = pickLines(t); return `<div class="card" style="margin-bottom:14px">
+    <div class="meta" style="margin-bottom:10px">${t.yours ? '<span class="badge pass">YOUR OWN TEMPLATE · IT WORKED</span>' : `<span class="badge NEW">TEMPLATE ${esc(t.key)}</span>`}<b style="font-size:16px;margin-left:6px">${esc(t.layout)}</b></div>
+    <div style="display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:18px;align-items:start">
+      <div>${dummy(t.geo, lines)}<div class="mut" style="font-size:12px;margin-top:4px">Dummy drawn from the measured positions. Colours are not measured.</div></div>
+      <div><ul style="margin:0;padding-left:18px">
+        <li><b>Face:</b> ${esc(whereBox(t.geo.face))}, about ${Math.round(t.geo.face.w * 100)}% of the width.</li>
+        <li><b>Words:</b> ${esc(whereBox(t.geo.text))}, ${t.geo.lines} line${t.geo.lines > 1 ? "s" : ""}, about ${Math.round(t.geo.text.w * 100)}% of the width.</li>
+        <li>${esc(t.note)}</li>
+        ${t.sample_texts?.length ? `<li><b>Words these thumbnails use:</b> ${t.sample_texts.slice(0, 5).map((x) => `“${esc(x)}”`).join(" · ")}</li>` : ""}
+      </ul><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px">${t.examples.map((v) => vcell(v)).join("")}</div></div>
+    </div></div>`; };
+  return `<h2 style="margin-top:0">Use one of these templates</h2>
+  <p class="mut" style="margin:0 2px 12px">${T.some((t) => t.yours) ? "Your own template comes first because one of your videos with it beat your usual views. " : ""}The others are the face-and-words layouts that the most channels use with the most views. Put 2–4 words on the thumbnail and repeat the main word in the title.</p>
+  ${T.map(card).join("") || `<div class="card mut" style="margin-bottom:12px">Not enough thumbnails were read to pick a template.</div>`}
+  ${words.length ? `<div class="card" style="margin-bottom:14px"><b>Words to put on the thumbnail</b> <span class="mut">(read from thumbnails on 2 or more channels; number = channels)</span><div style="margin-top:8px">${words.map((p) => `<span class="chip" title="usual ${k(p.median_views)} views">${esc(p.phrase)} · ${p.channels}</span>`).join(" ")}</div></div>` : ""}
+  ${own?.videos?.length ? `<h2>Your own thumbnails <small>your usual video gets ${k(own.median_views)} views${own.usual_layout ? "; your usual layout: " + esc(own.usual_layout) : ""}</small></h2><div class="card tw" style="margin-bottom:18px"><table><tr><th></th><th style="text-align:left">Video</th><th class="r">Views</th><th class="r">Against your usual</th><th style="text-align:left">Layout</th><th style="text-align:left">Words on it</th></tr>${own.videos.map((v) => `<tr><td style="width:120px;min-width:120px">${thumb(v)}</td><td><a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a> <span class="mut">${esc(v.age || "")}</span></td><td class="r">${k(v.views)}</td><td class="r"><span class="badge ${v.x >= 1.5 ? "pass" : v.x < 0.8 ? "fail" : "manual"}">${v.x}×</span></td><td>${esc(v.layout)}</td><td>${v.text ? "“" + esc(v.text) + "”" : '<span class="mut">none read</span>'}</td></tr>`).join("")}</table></div>` : ""}
+  ${R.thumb_shifts?.length ? `<h2>A different thumbnail that beat the channel's usual</h2><div class="card tw" style="margin-bottom:18px"><table><tr><th></th><th style="text-align:left">Channel</th><th style="text-align:left">This video</th><th class="r">Views</th><th class="r">Channel's usual</th><th style="text-align:left">Used again?</th></tr>${R.thumb_shifts.map((s) => `<tr><td style="width:120px;min-width:120px">${thumb(s.video)}</td><td><b>${esc(s.channel)}</b><div class="mut">usually: ${esc(s.usual_layout)}</div></td><td>${esc(s.layout)}<div class="mut">“${esc(s.video.text || "no words")}”</div></td><td class="r"><b>${k(s.video.views)}</b></td><td class="r">${k(s.median_views)}</td><td>${s.used_again ? `<span class="badge pass">YES · ${s.used_again} more</span>` : '<span class="badge manual">NOT YET</span>'}</td></tr>`).join("")}</table></div>` : ""}
+  <details style="margin-bottom:18px"><summary style="cursor:pointer;font-weight:600">All layouts found (${(R.thumb_templates || []).length})</summary><div class="card tw" style="margin-top:8px"><table><tr><th style="text-align:left">Layout</th><th class="r">Channels</th><th class="r">Videos</th><th class="r">Usual views</th></tr>${(R.thumb_templates || []).map((t) => `<tr><td>${esc(t.layout)}</td><td class="r">${t.channels}</td><td class="r">${t.videos}</td><td class="r">${k(t.median_views)}</td></tr>`).join("")}</table></div></details>
+  <h2>All fresh thumbnails</h2>`;
+}
+function langsKiller(R) {
+  const F = R.filters, L = R.lang_summary || [], cap = k(F.subs_max * 5), C = R.lang_conclusion || [];
+  const top = `<h2 style="margin-top:0">Make your videos in these languages <small>best first</small></h2>
+  ${C.length ? `<div class="card tw" style="margin-bottom:18px"><table>${C.map((c) => `<tr><td style="width:38px"><b style="font-size:22px">${c.rank}</b></td><td style="white-space:nowrap"><b style="font-size:17px">${esc(c.language)}</b></td><td><b>${c.week_videos}</b> videos made in ${esc(c.language)} passed ${k(F.views_min)} views in the last ${F.timeframe_days} days (usual ${k(c.week_median)}, best ${k(c.week_best)})${c.week_small ? `; <b>${c.week_small}</b> from channels under ${cap} subscribers` : "; no small channel confirmed"}.</td><td>${c.example ? `<a class="ell" href="${yt(c.example.id)}" target="_blank" rel="noopener">${esc(c.example.title)}</a><span class="mut">${esc(c.example.channel || "")} · ${k(c.example.subs)} subs · ${k(c.example.views)} views</span>` : ""}</td></tr>`).join("")}</table></div>` : `<div class="card mut" style="margin-bottom:18px">No other language had 2 native videos over ${k(F.views_min)} views in the last ${F.timeframe_days} days. Stay in English this week.</div>`}`;
+  const adv = (R.lang_advice || []).map((a) => `<div class="card" style="margin-bottom:12px"><div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)">${esc(a.name)}</div>${a.language ? `<div style="font-size:17px;font-weight:700;margin:2px 0 6px">Convert into ${esc(a.language)}${a.second ? ` <span class="mut" style="font-weight:400;font-size:13px">then ${esc(a.second)}</span>` : ""}</div><div>${a.proven_on_name ? `A ${esc(a.language)} video on this name already has <b>${k(a.name_best)}</b> views this week.` : a.name_checked ? (a.name_videos ? `${a.name_videos} ${esc(a.language)} video${a.name_videos > 1 ? "s" : ""} on this name this week, none over ${k(F.views_min)} yet.` : `No ${esc(a.language)} video on this name this week — the place is open.`) : `The name was not searched in ${esc(a.language)} (different alphabet); search it by hand before you start.`}</div>` : `<div>No language has native proof this week — keep it in English.</div>`}</div>`).join("");
+  const names = (R.lang_names || []).map((n) => `<h3 style="margin:14px 0 4px">${esc(n.name)} in other languages, last ${F.timeframe_days} days</h3><div class="tw"><table>${n.by.map((b) => `<tr><td><b>${esc(b.language)}</b></td><td class="r">${b.videos} video${b.videos === 1 ? "" : "s"}</td><td class="r">${b.videos ? "best " + k(b.best_views) : ""}</td><td>${b.top[0] ? `<a class="ell" href="${yt(b.top[0].id)}" target="_blank" rel="noopener">${esc(b.top[0].title)}</a><span class="mut">${esc(b.top[0].channel || "")}</span>` : '<span class="mut">nothing yet</span>'}${b.translated ? ` <span class="mut">(+${b.translated} English with a translated title)</span>` : ""}</td><td><a href="${esc(b.search_url)}" target="_blank" rel="noopener">search ↗</a></td></tr>`).join("")}</table></div>`).join("");
+  return `${top}${adv ? `<h2>For this week's breaking names</h2>${adv}` : ""}
+  <details><summary style="cursor:pointer;font-weight:600;margin:6px 2px 10px">Details: every language, the proof videos, the names in each language</summary>
+  <p class="mut" style="margin:0 2px 10px">Only videos made in that language are counted, from the last ${F.timeframe_days} days, over ${k(F.views_min)} views. YouTube also shows English videos with a translated title when you search in another language; those are in the last column and are not proof that the language works.</p>
+  <div class="card tw" style="margin-bottom:18px"><table><tr><th style="text-align:left">Language</th><th class="r">Videos this week</th><th class="r">Channels</th><th class="r">Usual views</th><th class="r">Best</th><th class="r">Channels under ${cap} subs</th><th class="r">Last 30 days</th><th class="r">English, translated title</th><th></th></tr>${L.map((l) => `<tr><td><b>${esc(l.language)}</b></td><td class="r">${l.week_videos}</td><td class="r">${l.week_channels}</td><td class="r">${k(l.week_median)}</td><td class="r">${k(l.week_best)}</td><td class="r">${l.week_small}</td><td class="r">${l.month_videos}</td><td class="r">${l.translated_week ?? "–"}</td><td>${l.search_url ? `<a href="${esc(l.search_url)}" target="_blank" rel="noopener">search ↗</a>` : ""}</td></tr>`).join("")}</table>${names}</div>
+  ${L.filter((l) => l.top.length).map((l) => `<h2>${esc(l.language)} <small>best of the last ${F.timeframe_days} days</small></h2><div class="card" style="margin-bottom:14px">${vgrid(l.top, (v) => (v.subs != null ? " · <b>" + k(v.subs) + " subs</b>" : ""))}</div>`).join("")}</details>`;
+}
+function killerBrief(R) {
+  const F = R.filters; const act = (R.famous || []).filter((x) => x.active_now).slice(0, 4); const adv = (R.lang_conclusion || []).map((c) => ({ name: c.rank, language: c.language })); const cp = (R.copy_channels || []).slice(0, 3); const tt = (R.thumb_templates || []).filter((t) => t.channels >= 2)[0];
+  const rows = [];
+  if (act.length) rows.push(`<tr><td style="white-space:nowrap"><b>Famous, getting views now</b></td><td>${act.map((x) => `${esc(x.name)} <span class="mut">(best ever ${k(x.best_ever)}, ${x.recent.over_min} recent over ${k(F.views_min)})</span>`).join(" · ")}</td><td><button class="btn sm" data-tab="famous">Open</button></td></tr>`);
+  if (adv.length) rows.push(`<tr><td style="white-space:nowrap"><b>Other languages to make</b></td><td>${adv.map((a) => `${a.name}. <b>${esc(a.language)}</b>`).join(" · ")}</td><td><button class="btn sm" data-tab="langs">Open</button></td></tr>`);
+  if (tt) rows.push(`<tr><td style="white-space:nowrap"><b>Thumbnail template</b></td><td>${esc(tt.layout)} <span class="mut">(${tt.channels} channels, usual ${k(tt.median_views)} views)</span></td><td><button class="btn sm" data-tab="thumbs">Open</button></td></tr>`);
+  const idn = (R.ideas || []).filter((c) => c.is_new).slice(0, 3); if (idn.length) rows.push(`<tr><td style="white-space:nowrap"><b>New & booming</b></td><td>${idn.map((c) => `${esc(c.name)} <span class="mut">(${k(c.subs)} subs, one video ${k(c.best?.views)})</span>`).join(" · ")}</td><td><button class="btn sm" data-tab="ideas">Open</button></td></tr>`);
+  if (cp.length) rows.push(`<tr><td style="white-space:nowrap"><b>Channels to copy</b></td><td>${cp.map((c) => `${esc(c.name)} <span class="mut">(${k(c.subs)} subs, ${c.checked ? c.hits + " of last " + c.checked + " videos hit" : "usual " + k(c.median_views)})</span>`).join(" · ")}</td><td><button class="btn sm" data-tab="copy">Open</button></td></tr>`);
+  return rows.length ? `<div class="card tw" style="margin-bottom:18px"><table>${rows.join("")}</table></div>` : "";
+}
+function newsBrief(R) {
+  const top = R.news.names.filter((x) => x.breaking).slice(0, 4);
+  return `<h2 style="margin-top:0">Back in the news this week <small>${R.news.min_outlets}+ big outlets</small></h2>
+  <div class="card tw" style="margin-bottom:18px">${top.length ? `<table>${top.map((n) => `<tr><td><b>${esc(n.name)}</b><div class="mut">${esc(n.kinds.slice(0, 2).join(", "))}</div></td><td class="r" style="white-space:nowrap">${n.outlets.length} outlets</td><td class="r" style="white-space:nowrap">${n.verdict ? `<span class="badge ${n.verdict === "MAKE NOW" ? "pass" : "manual"}">${esc(n.verdict)}</span>` : n.youtube ? `${n.youtube.creator_videos} creator videos` : "YouTube not checked"}</td><td><a class="ell" href="${esc(n.headlines[0]?.url || "#")}" target="_blank" rel="noopener">${esc(n.headlines[0]?.title || "")}</a></td></tr>`).join("")}</table>` : `<span class="mut">No name reached ${R.news.min_outlets} big outlets this week.</span>`}<div style="margin-top:8px"><button class="btn sm" data-tab="news">Open “In the news”</button></div></div>`;
+}
+
+// ---------- Breakouts ----------
+function bo(b, open) {
+  const d = b.deep || {}, ch = d.channel, sat = d.saturation;
+  const list = (rows) => `<table>${rows.map((r) => `<tr><td><a href="${esc(r.url || yt(r.id))}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="mut">${esc(r.channel || "")}</div></td><td class="r">${k(r.views)}</td><td class="r">${esc(r.age || "")}</td></tr>`).join("")}</table>`;
+  return `<div class="card bo">
+    ${thumb(b)}
+    <div>
+      <div class="meta" style="margin-bottom:5px">${sat ? `<span class="badge ${esc(sat.status)}" title="OPEN = no copy found. CHECK = similar videos exist, look at them. LATE = already copied.">${esc(sat.status)}</span>` : ""}${b.is_new ? `<span class="badge NEW">NEW</span>` : ""}${b.tags.slice(0, 3).map((t) => `<span class="chip tag">${esc(t)}</span>`).join("")}</div>
+      <a class="t" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a>
+      <div class="c">${ch?.url ? `<a href="${esc(ch.url)}" target="_blank" rel="noopener">${esc(b.channel)} ↗</a>` : esc(b.channel || "unknown channel")} · ${b.subs != null ? k(b.subs) + " subs" : "subs not read"}${ch ? ` · ${ch.total_videos ?? "?"} videos · first upload ${esc(ch.oldest_age || "?")} · usual video ${k(ch.median_views)}` : ""}</div>
+      <div class="meta"><span class="chip"><b>${k(b.views)}</b> views</span><span class="chip">${esc(b.age || "")}</span>${b.velocity ? `<span class="chip">${k(b.velocity)}/day</span>` : ""}${b.mult ? `<span class="chip">${b.mult}× outlier</span>` : ""}${d.length_min || b.duration ? `<span class="chip">${d.length_min ? d.length_min + " min" : esc(b.duration)}</span>` : ""}<span class="chip tag" title="${esc(b.sources.join(" · "))}">seen in ${b.sources.length} place${b.sources.length > 1 ? "s" : ""}</span></div>
+      ${b.gate || b.deep ? `<details ${open ? "open" : ""}><summary>Proof and checks</summary>
+        ${b.gate ? `<div class="tw"><table>${b.gate.map((g) => `<tr><td><span class="badge ${esc(g.status)}">${g.status === "manual" ? "YOU CHECK" : esc(g.status).toUpperCase()}</span></td><td><b>${esc(g.check)}</b><div class="mut">${esc(g.note)}</div></td></tr>`).join("")}</table></div>` : ""}
+        ${d.hook ? `<h3>How the video opens</h3><div class="hook">${esc(d.hook.replace(/\s\|\s/g, "\n").replace(/(\d+:\d\d) (?:\d+ (?:hours?|minutes?|seconds?)(?:, )?)+/g, "$1  "))}</div>` : ""}
+        ${b.proof?.examples?.length ? `<h3>Same format on other channels</h3>${list(b.proof.examples)}` : ""}
+        ${sat?.clones?.length ? `<h3>Copies already uploaded</h3>${list(sat.clones)}` : ""}
+        ${sat?.similar?.length ? `<h3>Similar videos, last 60 days</h3>${list(sat.similar)}` : ""}
+        ${sat?.history?.length ? `<h3>This topic was a hit before</h3>${list(sat.history)}` : ""}
+        ${ch?.latest?.length ? `<h3>This channel's latest uploads</h3><div class="strip">${ch.latest.map((v) => `<div>${thumb(v)}<div class="cap">${esc(v.title)}</div></div>`).join("")}</div>` : ""}
+        <div class="mut" style="margin-top:8px">Seen in: ${esc(b.sources.join(" · "))}</div>
+      </details>` : ""}
+      ${b.channel ? `<div style="margin-top:10px"><button class="btn sm" data-ignore="${esc(b.channel)}" title="Hide this channel now and in future runs">Not my niche</button></div>` : ""}
+    </div></div>`;
+}
+function breakouts(R) {
+  return `<p class="mut" style="margin-top:0">Fresh videos ranked by views per day, with small channels and videos seen in several places pushed up. The first ${R.breakouts.filter((b) => b.deep).length} were opened: hook, channel page, copy search.</p>
+  <div class="grid">${R.breakouts.map((b, i) => bo(b, i === 0)).join("") || `<div class="card mut">Nothing passed the filters.</div>`}</div>
+  ${R.sidebar_finds.length ? `<h2>Found in the suggestions next to these videos <small>not opened yet</small></h2><div class="grid wall">${R.sidebar_finds.map(wallItem).join("")}</div>` : ""}`;
+}
+
+// ---------- Formats ----------
+function formats(R) {
+  return `<p class="mut" style="margin-top:0">Title patterns among this week's outliers. A pattern on several channels is a format; a pattern on one channel is only that channel's style.</p>
+  <div class="grid">${R.formats.map((f) => `<div class="card"><div class="head"><div><b style="font-size:15px">${esc(f.tag)}</b></div><div class="meta"><span class="chip">${f.channels} channels</span><span class="chip">${f.videos} videos</span><span class="chip">${k(f.views)} views</span></div></div><div class="strip" style="margin-top:10px">${f.examples.map((v) => `<div>${thumb(v)}<div class="cap">${esc(v.title)}</div></div>`).join("")}</div></div>`).join("") || `<div class="card mut">No patterns found.</div>`}</div>
+  ${R.phrases.length ? `<h2>Phrases used by 2+ channels this week</h2><div class="card tw"><table><tr><th>Phrase</th><th class="r">Channels</th><th class="r">Videos</th><th class="r">Views</th><th>Biggest example</th></tr>${R.phrases.map((p) => `<tr><td><b>${esc(p.phrase)}</b></td><td class="r">${p.channels}</td><td class="r">${p.videos}</td><td class="r">${k(p.views)}</td><td><a class="ell" href="${yt(p.example.id)}" target="_blank" rel="noopener">${esc(p.example.title)}</a></td></tr>`).join("")}</table></div>` : ""}`;
+}
+
+// ---------- Thumbnails ----------
+const wallItem = (v) => `<div>${thumb(v)}<div class="cap">${esc(v.title)}</div><div class="who">${esc(v.channel || "")}${v.age ? " · " + esc(v.age) : ""}</div></div>`;
+function thumbs(R) {
+  const tags = [...new Set(R.wall.flatMap((v) => v.tags))].map((t) => [t, R.wall.filter((v) => v.tags.includes(t)).length]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const out = R.outside || [];
+  const rows = S.wallTag === "__out" ? out : S.wallTag ? R.wall.filter((v) => v.tags.includes(S.wallTag)) : R.wall;
+  return `${R.thumb_templates ? thumbTemplates(R) : ""}<p class="mut" style="margin-top:0">${S.wallTag === "__out" ? "Big this week on your homepage and Studio feeds, but outside your niche or from large channels. Useful for one thing: spotting a thumbnail template you can borrow." : "Every fresh outlier in your niche, biggest first. Look for a layout that repeats across different channels — that is a thumbnail template. One channel repeating itself is its house style."}</p>
+  <div class="filters"><button class="fchip ${!S.wallTag ? "on" : ""}" data-tag="">In niche ${R.wall.length}</button>${tags.map(([t, n]) => `<button class="fchip ${S.wallTag === t ? "on" : ""}" data-tag="${esc(t)}">${esc(t)} ${n}</button>`).join("")}${out.length ? `<button class="fchip ${S.wallTag === "__out" ? "on" : ""}" data-tag="__out">Outside niche ${out.length}</button>` : ""}</div>
+  <div class="grid wall">${rows.map(wallItem).join("")}</div>`;
+}
+
+// ---------- Channels ----------
+function channels(R) {
+  return `${R.new_channels.length ? `<h2 style="margin-top:0">New channels found today <small>approve the ones worth following</small></h2><div class="grid two">${R.new_channels.map((c) => `<div class="card"><div class="head"><div><a href="${esc(c.url)}" target="_blank" rel="noopener"><b style="font-size:15px">${esc(c.name)} ↗</b></a><div class="mut">${k(c.subs)} subs · ${c.total_videos ?? "?"} videos · first upload ${esc(c.oldest_age || "?")}</div></div>${c.incubator ? `<span class="badge OPEN" title="Few videos, small channel, big views">NEW + SMALL</span>` : ""}</div><div class="meta" style="margin:8px 0"><span class="chip">usual video ${k(c.median_views)}</span><span class="chip">${c.hits} hits in latest 30</span></div><div class="mut">Found through: <a href="${yt(c.video.id)}" target="_blank" rel="noopener">${esc(c.video.title)}</a> (${k(c.video.views)}, ${esc(c.video.age)})</div><div style="margin-top:10px"><button class="btn sm" data-watch="${esc(c.channel_id)}" data-name="${esc(c.name)}">Add to watchlist</button></div></div>`).join("")}</div>` : ""}
+  <h2 ${R.new_channels.length ? "" : 'style="margin-top:0"'}>Watchlist <small>${R.watchlist.length} channels</small></h2>
+  <div class="card tw"><table><tr><th>Channel</th><th class="r">Subs</th><th class="r">Videos</th><th>First upload</th><th class="r">Usual video</th><th class="r">Uploads this week</th><th>Best this week</th></tr>
+  ${R.watchlist.map((c) => `<tr><td><a href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.name)}</b></a>${c.error ? ` <span class="badge fail">NOT READ</span>` : ""}</td><td class="r">${k(c.subs)}${c.subs_delta ? `<div class="mut">${c.subs_delta > 0 ? "+" : ""}${k(c.subs_delta)}</div>` : ""}</td><td class="r">${c.total_videos ?? "–"}</td><td>${esc(c.oldest_age || "–")}</td><td class="r">${k(c.median_views)}</td><td class="r">${c.fresh_uploads}</td><td>${c.best_fresh ? `<a class="ell" href="${yt(c.best_fresh.id)}" target="_blank" rel="noopener">${esc(c.best_fresh.title)}</a><span class="mut">${k(c.best_fresh.views)} · ${esc(c.best_fresh.age)}</span>` : `<span class="mut">no upload</span>`}</td></tr>`).join("")}</table></div>
+  ${R.swaps.length ? `<h2>Titles changed since ${esc(R.compared_with || "last run")}</h2><div class="card tw"><table><tr><th>Channel</th><th>Before</th><th>Now</th><th class="r">Views then → now</th></tr>${R.swaps.map((s) => `<tr><td>${esc(s.channel)}</td><td class="mut">${esc(s.old)}</td><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.now)}</a></td><td class="r">${k(s.views_then)} → ${k(s.views_now)}</td></tr>`).join("")}</table></div>` : ""}`;
+}
+
+// ---------- My channel ----------
+function mine(R) {
+  const o = R.own;
+  return `<div class="grid kpis">${kpi(k(o.subs), "subscribers" + (o.subs_delta ? ` (${o.subs_delta > 0 ? "+" : ""}${o.subs_delta} since last run)` : ""))}${kpi(o.total_videos, "videos")}${o.ctr_baseline ? kpi(o.ctr_baseline + "%", "your usual click-through rate") : ""}</div>
+  <h2>Latest uploads</h2>
+  <div class="card tw"><table><tr><th></th><th>Video</th><th class="r">Views</th><th class="r">Since last run</th><th class="r">Impressions</th><th class="r">Click-through</th><th class="r">Avg. watched</th><th>Where views came from</th></tr>
+  ${o.uploads.map((v) => `<tr><td style="width:120px;min-width:120px">${thumb(v)}</td><td style="min-width:260px"><a href="${esc(v.url)}" target="_blank" rel="noopener"><b>${esc(v.title)}</b></a><div class="mut">${esc(v.age || "")}</div></td><td class="r">${k(v.views)}</td><td class="r">${v.delta_views != null ? "+" + k(v.delta_views) : "–"}</td><td class="r">${esc(v.analytics?.impressions || "–")}</td><td class="r">${v.analytics?.ctr ? `<span class="badge ${o.ctr_baseline && parseFloat(v.analytics.ctr) < o.ctr_baseline ? "fail" : "pass"}">${esc(v.analytics.ctr)}</span>` : "–"}</td><td class="r">${esc(v.analytics?.avd || "–")}<div class="mut">of ${esc(v.duration || "?")}</div></td><td>${(v.analytics?.traffic || []).map((t) => `<span class="chip">${esc(t.source)} ${esc(t.views)}</span>`).join(" ") || `<span class="mut">–</span>`}</td></tr>`).join("")}</table></div>
+  <p class="mut">Impressions and click-through are read from Studio for uploads from the last 7 days. Run the research about 6 hours after an upload to see its first numbers.</p>`;
+}
+
+// ---------- Languages ----------
+function langs(R) {
+  if (R.lang_summary) return langsKiller(R);
+  const L = Object.entries(R.languages || {});
+  if (!L.length) return `<div class="card mut">No other languages were searched in this run. Add languages in Settings and use “Run research” (the quick run skips them).</div>`;
+  return L.map(([name, rows]) => `<h2 style="margin-top:0">${esc(name)} <small>last 30 days, small channels</small></h2><div class="grid wall" style="margin-bottom:24px">${rows.map(wallItem).join("") || `<div class="mut">Nothing found.</div>`}</div>`).join("");
+}
+
+// ---------- Settings / add niche ----------
+const LANGS = ["English", "Spanish", "German", "Portuguese", "French", "Italian", "Japanese", "Russian", "Hindi", "Turkish", "Arabic", "Indonesian"];
+async function drawSettings(key, inTab) {
+  const c = key ? await get(`/api/config?niche=${encodeURIComponent(key)}`) : { entry: {}, defaults: {} };
+  if (!S.profiles) S.profiles = (await get("/api/profiles")).profiles || [];
+  const e = c.entry || {}, f = { ...(c.defaults || {}), ...(e.filters || {}) };
+  const html = `${inTab ? "" : `<div class="head"><div><h1>Add a niche</h1><div class="sub">One entry per channel. The same research runs for every niche; only these settings change.</div></div><div class="acts"><button class="btn" id="cancelNew">Cancel</button></div></div><div style="height:18px"></div>`}
+  <form class="card" id="cfg">
+    <div class="row">
+      <div><label>Short name <small>used in commands, e.g. navy</small></label><input name="key" value="${esc(key || "")}" ${key ? "readonly" : ""} placeholder="navy" required></div>
+      <div><label>Channel name</label><input name="name" value="${esc(e.name || "")}" placeholder="FORGOTTEN FLEETS" required></div>
+      <div><label>Channel handle</label><input name="handle" value="${esc(e.handle || "")}" placeholder="@yourchannel" required></div>
+    </div>
+    <div class="row">
+      <div><label>ixBrowser profile <small>logged in to this channel</small></label>${S.profiles.length ? `<select name="profile_id">${S.profiles.map((p) => `<option value="${p.id}" ${p.id === e.profile_id ? "selected" : ""}>${esc(p.name)} (#${p.id})</option>`).join("")}</select>` : `<input name="profile_id" value="${esc(e.profile_id ?? "")}" placeholder="profile number" required>`}</div>
+      <div><label>Channel id <small>optional, found automatically</small></label><input name="channel_id" value="${esc(e.channel_id || "")}" placeholder="UC…"></div>
+      <div><label>Usual click-through rate % <small>optional</small></label><input name="ctr_baseline" value="${esc(e.ctr_baseline ?? "")}" placeholder="3.9"></div>
+    </div>
+    <div class="row">
+      <div><label>Search keywords <small>one per line, 5–8 work best</small></label><textarea name="seed_keywords" placeholder="battleship&#10;aircraft carrier&#10;every warship">${esc((e.seed_keywords || []).join("\n"))}</textarea></div>
+      <div><label>Channels to watch <small>@handles, one per line</small></label><textarea name="watchlist" placeholder="@competitor1&#10;@competitor2">${esc((e.watchlist || []).map((w) => w.handle).join("\n"))}</textarea></div>
+      <div><label>Skip videos with these words <small>one per line</small></label><textarea name="skip_words" placeholder="gameplay&#10;warzone">${esc((e.disqualify?.skip_words || "").split("|").filter(Boolean).map((w) => w.replace(/\\(.)/g, "$1")).join("\n"))}</textarea></div>
+    </div>
+    <div class="row"><div><label>Hidden channels <small>added by the “Not my niche” button; one per line</small></label><textarea name="ignore_channels" placeholder="none yet">${esc((e.ignore_channels || []).join("\n"))}</textarea></div></div>
+    <div class="row">
+      <div><label>Fresh means: uploaded in the last … days</label><input name="timeframe_days" type="number" min="1" max="60" value="${esc(f.timeframe_days ?? 7)}"></div>
+      <div><label>Minimum views</label><input name="views_min" type="number" min="0" value="${esc(f.views_min ?? 10000)}"></div>
+      <div><label>Small channel means: under … subscribers</label><input name="subs_max" type="number" min="0" value="${esc(f.subs_max ?? 10000)}"></div>
+    </div>
+    <label>Languages to search</label>
+    <div class="filters">${LANGS.map((l) => `<label class="fchip" style="font-weight:500;margin:0;cursor:pointer"><input type="checkbox" name="lang" value="${l}" ${(e.languages || ["English"]).includes(l) ? "checked" : ""} style="width:auto;margin-right:5px">${l}</label>`).join("")}</div>
+    <div style="margin-top:6px"><button class="btn pri" type="submit">${key ? "Save settings" : "Add niche"}</button><span class="msg" id="cfgMsg"></span></div>
+  </form>
+  ${key ? `<p class="mut">Run from a terminal: <code>node research/daily.mjs ${esc(key)}</code></p>` : ""}`;
+  if (inTab) $("#view").innerHTML = html; else $("#main").innerHTML = html;
+}
+
+// ---------- events ----------
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest("button"); if (!t) return;
+  if (t.dataset.n) { S.niche = t.dataset.n; S.editing = null; S.date = null; S.wallTag = null; try { localStorage.setItem("niche", S.niche); } catch (e) {} return loadReport(); }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; try { localStorage.setItem("tab", S.tab); } catch (e) {} return draw(); }
+  if (t.dataset.tag != null && t.classList.contains("fchip")) { S.wallTag = t.dataset.tag || null; return draw(); }
+  if (t.id === "recheck") return loadReport();
+  if (t.id === "addNiche") { S.editing = "new"; return draw(); }
+  if (t.id === "cancelNew") { S.editing = null; return draw(); }
+  if (t.id === "run" || t.id === "quick") { t.disabled = true; const r = await post("/api/run", { niche: S.niche, quick: t.id === "quick" }); if (r.error) { alert(r.error); t.disabled = false; return; } await loadNiches(); return loadReport(); }
+  if (t.id === "stop") { await post("/api/stop", { niche: S.niche }); await loadNiches(); return loadReport(); }
+  if (t.dataset.ignore) { if (!confirm(`Hide every video from "${t.dataset.ignore}" in this niche, now and in future runs?`)) return; const r = await post("/api/ignore", { niche: S.niche, channel: t.dataset.ignore }); if (r.error) return alert(r.error); return loadReport(); }
+  if (t.dataset.newshide) { if (!confirm(`Hide "${t.dataset.newshide}" from the news list, now and in future runs?`)) return; const r = await post("/api/news-ignore", { niche: S.niche, name: t.dataset.newshide }); if (r.error) return alert(r.error); return loadReport(); }
+  if (t.dataset.watch) { const r = await post("/api/watchlist", { niche: S.niche, handle: t.dataset.watch, name: t.dataset.name }); t.textContent = r.error ? r.error : "Added ✓"; t.disabled = !r.error; }
+});
+document.addEventListener("change", (ev) => { if (ev.target.id === "dateSel") { S.date = ev.target.value; loadReport(); } });
+document.addEventListener("submit", async (ev) => {
+  if (ev.target.id !== "cfg") return; ev.preventDefault();
+  const fd = new FormData(ev.target); const g = (n) => String(fd.get(n) || "").trim();
+  const hm = g("handle").match(/@[\w.-]+/); // accept a pasted channel link, keep only the @handle
+  const entry = { name: g("name"), handle: hm ? hm[0] : g("handle"), profile_id: g("profile_id"), channel_id: g("channel_id"), ctr_baseline: g("ctr_baseline"), seed_keywords: g("seed_keywords"), watchlist: g("watchlist"), skip_words: g("skip_words"), ignore_channels: g("ignore_channels"), languages: fd.getAll("lang"), filters: { timeframe_days: g("timeframe_days"), views_min: g("views_min"), subs_max: g("subs_max") } };
+  const r = await post("/api/config", { key: g("key"), entry }); const m = $("#cfgMsg");
+  if (r.error) { m.className = "msg err"; m.textContent = r.error; return; }
+  m.className = "msg ok"; m.textContent = "Saved";
+  if (S.editing === "new") { S.editing = null; S.niche = r.key; S.tab = "today"; await loadNiches(); await loadReport(); } else await loadNiches();
+});
+(async () => { await loadNiches(); await loadReport(); })();
+</script>
+</body>
+</html>

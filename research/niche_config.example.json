@@ -1,0 +1,253 @@
+{
+  "_doc": "Niche Radar config. Every top-level key that does not start with _ is one niche. On first start the tool copies this file to research/niche_config.json; edit that copy or use the dashboard (+ Add a niche, Settings). See docs/CONFIG.md.",
+  "_filters_default": {
+    "timeframe_days": 7,
+    "priority_hours": 72,
+    "views_min": 10000,
+    "views_max": 100000,
+    "subs_max": 10000
+  },
+  "example": {
+    "name": "My Channel",
+    "handle": "@yourchannel",
+    "profile_id": null,
+    "channel_id": "",
+    "ctr_baseline": null,
+    "seed_keywords": [
+      "keyword one",
+      "keyword two",
+      "keyword three"
+    ],
+    "languages": [
+      "English"
+    ],
+    "watchlist": [
+      {
+        "name": "Competitor One",
+        "handle": "@competitor1"
+      }
+    ],
+    "filters": {},
+    "formats": [],
+    "ignore_channels": [],
+    "disqualify": {
+      "skip_words": ""
+    }
+  },
+  "truecrime": {
+    "name": "My True Crime Channel",
+    "handle": "@yourtruecrimechannel",
+    "profile_id": null,
+    "channel_id": "",
+    "ctr_baseline": null,
+    "seed_keywords": [
+      "serial killer",
+      "true crime documentary",
+      "evil is here",
+      "demonic serial killer",
+      "too evil for netflix",
+      "brutal cases"
+    ],
+    "languages": [
+      "English",
+      "Spanish",
+      "German",
+      "Portuguese"
+    ],
+    "watchlist": [
+      {
+        "name": "Competitor One",
+        "handle": "@competitor1"
+      }
+    ],
+    "filters": {
+      "timeframe_days": 7,
+      "views_min": 10000,
+      "views_max": 100000,
+      "subs_max": 10000
+    },
+    "formats": [],
+    "ignore_channels": [],
+    "disqualify": {
+      "skip_words": "\\bGTA\\b|resident evil|drones?\\b|horror stories|animated|gameplay|walkthrough|trailer|minecraft|roblox|fortnite|\\bASMR\\b|capcom|\\bmovie\\b|\\banime\\b"
+    },
+    "news": {
+      "enabled": true,
+      "days": 7,
+      "min_outlets": 3,
+      "max_names": 20,
+      "subjects": [
+        "serial killer",
+        "killer"
+      ],
+      "triggers": {
+        "Death penalty": [
+          "executed",
+          "execution date set",
+          "death sentence",
+          "sentenced to death",
+          "death row",
+          "lethal injection",
+          "clemency denied",
+          "stay of execution"
+        ],
+        "Court": [
+          "trial begins",
+          "found guilty",
+          "verdict",
+          "pleads guilty",
+          "sentenced to life",
+          "appeal denied",
+          "new trial"
+        ],
+        "Arrest": [
+          "arrested",
+          "charged with murders",
+          "suspect identified",
+          "extradited",
+          "indicted"
+        ],
+        "Cold case": [
+          "cold case solved",
+          "DNA match",
+          "genetic genealogy",
+          "new evidence",
+          "victim identified",
+          "remains found",
+          "case reopened"
+        ],
+        "Prison": [
+          "parole hearing",
+          "parole denied",
+          "released from prison",
+          "dies in prison",
+          "attacked in prison"
+        ],
+        "Confession": [
+          "confesses",
+          "new confession",
+          "new victims",
+          "prison interview",
+          "letters from prison"
+        ],
+        "Media": [
+          "new documentary",
+          "Netflix series",
+          "bodycam released",
+          "interrogation footage released"
+        ]
+      },
+      "outlets": [
+        "CNN",
+        "Fox",
+        "ABC",
+        "NBC",
+        "CBS",
+        "BBC",
+        "Associated Press|AP News|AP",
+        "Reuters",
+        "Court TV",
+        "Law&Crime|Law & Crime",
+        "USA Today",
+        "New York Times|NYT",
+        "Washington Post",
+        "New York Post|NY Post",
+        "The Guardian|Guardian",
+        "People",
+        "Newsweek",
+        "Daily Mail",
+        "The Independent|Independent",
+        "NewsNation",
+        "Sky News",
+        "Los Angeles Times|LA Times",
+        "Oxygen",
+        "NPR",
+        "The Sun",
+        "TMZ"
+      ],
+      "skip_words": "walkthrough|\\bGTA\\b|k-drama|korean drama|\\bmovies?\\b|\\bfilm\\b|thrillers?|ranked|season \\d|episode|trailer|video game|\\bnovel\\b|book review|\\bcast\\b|horoscope|box office|binge",
+      "ignore_names": []
+    },
+    "style": "killer",
+    "skip_own_analytics": false,
+    "popular_channels_max": 20,
+    "title_phrases": [
+      "evil is here",
+      "true crime documentary",
+      "demonic serial killer",
+      "too evil for netflix",
+      "brutal cases",
+      "2 hours",
+      "serial killer",
+      "real evil",
+      "inhuman",
+      "don't google",
+      "banned",
+      "netflix won't show you",
+      "levels of evil",
+      "never heard of",
+      "executed",
+      "final words",
+      "death row",
+      "has no idea",
+      "most evil",
+      "pure evil",
+      "firing squad",
+      "caught on camera",
+      "disturbing",
+      "brutal",
+      "inmates"
+    ],
+    "must_match": "kill|murder|crime|criminal|evil|execut|death|dead|dies|died|inmate|prison|jail|trial|verdict|sentenc|guilty|\\bcases?\\b|detective|police|\\bcops?\\b|arrest|interrogat|confess|bodycam|victim|suspect|monster|psychopath|sadistic|disturbing|brutal|demonic|inhuman|twisted|missing|disappear|stalker|cannibal|ripper|strangler|butcher|shooter|shooting|firing squad|parole|\\bcourt|judge|manhunt|fugitive|\\bcult\\b|abduct|kidnap|poison|stabb|bundy|dahmer|gacy|ramirez|kemper|wuornos|\\bgein\\b|manson|ridgway|\\bBTK\\b|zodiac|chikatilo|kohberger|heuermann",
+    "famous_seed": [
+      "Ted Bundy",
+      "Jeffrey Dahmer",
+      "John Wayne Gacy",
+      "Richard Ramirez",
+      "Ed Kemper",
+      "Dennis Rader",
+      "Aileen Wuornos",
+      "Ed Gein",
+      "Israel Keyes",
+      "Samuel Little",
+      "Gary Ridgway",
+      "Charles Manson",
+      "Andrei Chikatilo",
+      "Joseph DeAngelo",
+      "Rex Heuermann",
+      "Chris Watts",
+      "Bryan Kohberger"
+    ],
+    "famous_alias": {
+      "Dennis Rader": [
+        "btk"
+      ],
+      "Joseph DeAngelo": [
+        "golden state killer"
+      ],
+      "Gary Ridgway": [
+        "green river"
+      ],
+      "Richard Ramirez": [
+        "night stalker"
+      ],
+      "Rex Heuermann": [
+        "gilgo"
+      ],
+      "Ed Kemper": [
+        "kemper"
+      ],
+      "John Wayne Gacy": [
+        "killer clown"
+      ],
+      "Samuel Little": [
+        "samuel little"
+      ]
+    },
+    "famous_checks": 14,
+    "phrase_checks": 30,
+    "copy_channel_checks": 24,
+    "thumb_max": 340,
+    "copy_max_videos": 80
+  }
+}
